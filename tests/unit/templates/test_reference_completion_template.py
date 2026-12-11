@@ -124,3 +124,26 @@ async def test_generate_reference_completion_constrain_outputs(
     assert isinstance(completion, Completion)
     assert completion.logprobs is not None
     assert completion.response_fields.get(ExtractedResponseField.ANSWER) == expected_constrained_output
+
+
+def test_reference_completion_template_use_logprobs_false() -> None:
+    from tlm.config.presets import ReasoningEffort
+
+    template = ReferenceCompletionTemplate.create(
+        reasoning_effort=ReasoningEffort.NONE,
+        use_logprobs=False,
+    )
+    assert template.use_logprobs is False
+
+
+def test_reference_completion_generator_disables_logprobs_when_unsupported() -> None:
+    from tlm.components.completions.reference_completion_components import ReferenceCompletionGenerator
+    from tlm.config.presets import ReasoningEffort
+
+    generator = ReferenceCompletionGenerator(
+        count=1,
+        min_count=1,
+        completion_params={"model": "gemini/gemini-1.5-flash", "messages": [{"role": "user", "content": "hi"}]},
+        reasoning_effort=ReasoningEffort.NONE,
+    )
+    assert generator.template.use_logprobs is False

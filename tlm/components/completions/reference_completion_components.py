@@ -1,4 +1,5 @@
 import asyncio
+import litellm
 from typing import Any, Dict
 
 from tlm.components import Component
@@ -62,10 +63,14 @@ class ReferenceCompletionGenerator(Component):
 
         self.constrain_outputs = constrain_outputs
         self.max_explanation_words = REASONING_EFFORT_TO_MAX_EXPLANATION_WORDS[reasoning_effort]
+        model = completion_params.get("model")
+        supported_params = litellm.get_supported_openai_params(model=model) if model else None
+        use_logprobs = supported_params is None or "top_logprobs" in supported_params
         self.template = ReferenceCompletionTemplate.create(
             reasoning_effort=reasoning_effort,
             constrain_outputs=constrain_outputs,
             extract_answer=modified_params is not None,
+            use_logprobs=use_logprobs,
         )
 
         super().__init__(depends_on=depends_on)

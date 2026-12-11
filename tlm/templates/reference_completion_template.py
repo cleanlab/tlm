@@ -24,6 +24,7 @@ class ReferenceCompletionTemplate(CompletionTemplate):
         reasoning_effort: ReasoningEffort,
         constrain_outputs: list[str] | None = None,
         extract_answer: bool = False,
+        use_logprobs: bool = True,
         **kwargs,
     ):
         if extract_answer:
@@ -40,7 +41,7 @@ class ReferenceCompletionTemplate(CompletionTemplate):
             prompt_template=prompt_template,
             parse_patterns=parse_patterns,
             constrain_outputs=constrain_outputs,
-            use_logprobs=True,
+            use_logprobs=use_logprobs,
             extract_answer=extract_answer,
             **kwargs,
         )
